@@ -32,40 +32,50 @@ Also turn speech compression and VOX off, select **USB** (this radio has no USB-
 
 CAT plugs into the rear **REMOTE** jack. That jack is CI-V and needs an Icom CI-V interface: a CT-17, a USB CI-V cable, or the CI-V side of a Digirig. A Kenwood or Yaesu CAT cable on that jack will not get an answer.
 
-## VarAC frequency control
+## How to configure VarAC for CAT control
 
-Open **Settings → RIG control and VARA Configurations**.
+VarAC controls the IC-706MKIIG frequency over CI-V. PTT is a separate setting, because this radio has no CI-V transmit command and will not appear in the CAT PTT list.
 
-- Frequency control: **CAT**
-- Rig: **IC-706MKIIG**
-- Port: the CI-V adapter’s COM port
-- **19200**, parity **None**, **8** data bits, **1** stop bit
-- DTR **Low**, RTS **Low**
+Close WSJT-X, flrig, and any other program that might have the COM port open. In **VARA HF → Settings**, leave CAT off. VarAC is the program that should own the port.
 
-Click **TEST**. The dial should move.
+1. Open **Settings → RIG control and VARA Configurations**.
+2. Under **CAT Configuration**, choose **COM Port** and set:
+   - **Port:** the CI-V adapter’s COM port
+   - **Baud rate:** 19200
+   - **Parity:** None
+   - **Data bits:** 8
+   - **Stop bits:** 1
+   - **DTR:** L
+   - **RTS:** L
+3. Under **Frequency Control**, choose **CAT** and select **IC-706MKIIG**.
+4. Set **Mode** to **USB**. This radio has no USB-D mode.
+5. Leave **Offset Hz** at **0**.
+6. Turn on **Read Freq. Every sec** if you want the VarAC frequency to follow the dial.
+7. Click **TEST**. The radio’s frequency should change. The CAT test error log on that same window should stay empty.
+8. Click **SAVE AND EXIT**.
 
-If it does not:
+If **IC-706MKIIG** is missing from the rig list, download the current CAT command file from [varac-hamradio.com/rig-control-file](https://www.varac-hamradio.com/rig-control-file) and place it in the VarAC install folder, then restart VarAC. The working entry’s commands start with `FEFE58E0`. An entry for the original IC-706 or the MKII uses address `48` or `4E`, and the MKIIG will ignore it.
 
-- Another program already has the port, usually VARA’s own CAT. Leave CAT disabled inside VARA HF. VarAC is the only program that should open that COM port.
-- The rig entry in `VarAC_Cat_command.ini` is a plain IC-706 or MKII. Those entries send address `48` or `4E`. Use the entry whose commands start with `FEFE58E0`. Current command files are at [varac-hamradio.com/rig-control-file](https://www.varac-hamradio.com/rig-control-file). Put the file in the VarAC folder.
-- The plug is in the DATA, ACC, or mic jack instead of REMOTE.
+If the frequency test does nothing, the usual causes are CAT still enabled inside VARA, the plug in a jack other than **REMOTE**, or the rig entry sending an address other than `58`.
 
 OmniRig 1.x can supply frequency control instead of VarAC’s built-in CAT. VarAC does not support OmniRig 2. Use rig **IC-706MKIIG**, address **58**, 19200 8N1, and set OmniRig’s timeout to 100 ms.
 
 ## PTT
 
+Frequency control and PTT are separate dropdowns on the same screen.
+
 ### Digirig, or any interface that keys with RTS
 
-- PTT configuration: **DTR/RTS**
+- **PTT Configuration:** **DTR/RTS**
 - Same COM port as CI-V
-- Type: **RTS**
+- **Type:** **RTS**
 - Hardware flow control off
 
-RTS Low at idle is receive. RTS is asserted only while transmitting. If the radio goes into transmit as soon as VarAC opens and stays there, the idle level is backwards.
+Use **Test PTT ON** / **Test PTT OFF**. RTS stays low while receiving and is asserted only during transmit. If the radio goes into transmit as soon as VarAC opens and stays there, the idle level is backwards.
 
 ### SignaLink, or another interface that keys from audio
 
-CAT is only the separate CI-V cable. The SignaLink keys the radio when VARA sends audio. Set the SignaLink delay just high enough that the start of each transmission is not clipped. VarAC’s PTT test will not key this interface, because that test sends no audio. The frequency test is the CAT test.
+The interface keys from audio, so the PTT test will not key the radio. The frequency **TEST** is the CAT check. Set the SignaLink delay just high enough that the start of each transmission is not clipped.
 
 ### Which pin gets grounded
 
