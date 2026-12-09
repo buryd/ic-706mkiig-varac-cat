@@ -28,9 +28,26 @@ Transceive (`CI-V TRN`) sends unsolicited frequency bursts that collide with Var
 
 Also turn speech compression and VOX off, select **USB** (this radio has no USB-D mode), and run about 20–30 W.
 
-## Cable
+## REMOTE jack
 
-CAT plugs into the rear **REMOTE** jack. That jack is CI-V and needs an Icom CI-V interface: a CT-17, a USB CI-V cable, or the CI-V side of a Digirig. A Kenwood or Yaesu CAT cable on that jack will not get an answer.
+The **REMOTE** jack is the CI-V port used for VarAC CAT. It is on the rear panel and is a **2-conductor 3.5 mm (1/8 in.)** jack.
+
+| Contact | Signal |
+| --- | --- |
+| Tip | CI-V data |
+| Sleeve | Ground |
+
+The data line is a single-wire, open-collector bus. The radio pulls it up to about +5 V, and a connected device pulls it low to send. Idle is high. Levels are TTL, so the cable must be an Icom CI-V interface: a CT-17, a USB CI-V cable, or the CI-V lead on a Digirig.
+
+Up to four CI-V radios can share that one wire through a CT-17. Each radio needs its own address. The MKIIG default is **58H**, and the computer’s address is **E0**.
+
+Frames look like this:
+
+```
+FE FE 58 E0 <command> <data> FD
+```
+
+VarAC does not use a 13-pin DIN cable for CAT. The **13-pin DIN** is the **ACC** socket, a different rear-panel jack. It carries PTT, transmit audio, receive audio, ALC, and tuner signals. It does not carry CI-V. The 6-pin **DATA** jack can carry audio and PTT the same way. Frequency control stays on **REMOTE**.
 
 ## How to configure VarAC for CAT control
 
